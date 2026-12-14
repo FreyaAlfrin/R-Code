@@ -1,0 +1,115 @@
+install.packages("rio")
+install.packages("dplyr")
+install.packages("tidy_verse")
+install.packages("plyr")
+install.packages("psych")
+library(rio)
+library(dplyr)
+library(tidyverse)
+library(psych)
+setwd("C:/Users/fritz/Documents/Semester 6/Bachelor Arbeit/Daten")
+Data <-import("C:/Users/fritz/Documents/Semester 6/Bachelor Arbeit/Daten/pseudonymized_data_23_09.xlsx")
+
+table(Data$Q255)
+#alle 138vpn stimmen zu
+#Skalen in Numerische Vektoren transformieren
+CISP <- Data[ , c(55:118)] #nur die Spalten welche zum datensatz gehören herausfiltern
+
+#Circumplex Scales of Interpersonal Problems = CISP; Skala Not a problem= 0, Minor Problem =1, Moderate Problem = 2, Serious Problem =3
+
+
+factoriseCISP <- function(x) {
+  case_when(x %in% c("Not a problem") ~ 0,
+            x %in% c("Minor problem") ~ 1,
+            x %in% c("Moderate problem") ~ 2,
+            x %in% c("Serious problem") ~ 3,
+  )}
+NumCISP<-data.frame(sapply(CISP, CISPfactorise))
+
+print(NumCISP)
+
+#INventory of social supportive Behavior; 
+ISSB <- Data[ , c(120:159)]
+
+factoriseISSB <- function(x) {
+  case_when(x %in% c("Not at all") ~ 0,
+            x %in% c("Once or twice") ~ 1,
+            x %in% c("About once a week") ~ 2,
+            x %in% c("Several times a week") ~ 3,
+            x %in% c("About every day") ~ 4,
+  )} 
+
+NumISSB<-data.frame(sapply(ISSB, factoriseISSB))
+
+BFI<- Data[ , c(161:204)]
+
+factoriseBFI<- function(x) {
+  case_when(x %in% c("Disagree strongly") ~ 0,
+            x %in% c("Disagree a little") ~ 1,
+            x %in% c("Neither agree nor disagree") ~ 2,
+            x %in% c("Agree a little") ~ 3,
+            x %in% c("Agree strongly") ~ 4,
+            )} 
+NumBFI <-data.frame(sapply(BFI,factoriseBFI))
+#Recodieren der daten
+
+RecodeBFI<- function(x){x*(-1)+4} 
+
+      NumBFIR<- NumBFI %>%select(ends_with("R")) 
+      NumBFIR <- data.frame(sapply(NumBFIR,RecodeBFI))
+      NumBFIR <- NumBFIR %>% rename_with(~ str_remove(.,"R"), everything()) #Entfernen von Markierungen der nicht Recodierten Items
+      
+    NumBFI <- select(NumBFI,-ends_with("R")) #Entfehrnen der zu Recodierten daten aus dem orignalen Frame
+    NumBFI <- data.frame(NumBFI,NumBFIR) #hinzufügen der recodierten daten
+
+    SCRS <-Data[, c(206:215)]    
+    
+    factoriseSCRS <- function(x) {
+      case_when(x %in% c("Not at all") ~ 0,
+                x %in% c("A little") ~ 1,
+                x %in% c("Moderately") ~ 2,
+                x %in% c("Very well") ~ 3,
+                )} 
+    
+NumSCRS <- data.frame(sapply(SCRS,factoriseSCRS))
+
+
+SEFS <- Data[,c(217:231)]    
+
+  factoriseSEFS<- function(x) {
+  case_when(x %in% c("Very true") ~ 0,
+            x %in% c("Mostly true") ~ 1,
+            x %in% c("Somewhat true") ~ 2,
+            x %in% c("Not true at all") ~ 3,
+            
+  )} 
+NumSEFS <- data.frame(sapply(SEFS,factoriseSEFS))
+RecodeSEFS<- function(x){x*(-1)+3} 
+
+NumSEFSR<- NumSEFS %>%select(ends_with("R")) 
+NumSEFSR <- data.frame(sapply(NumSEFSR,RecodeSEFS))
+NumSEFSR <- NumSEFSR %>% rename_with(~ str_remove(.,"R"), everything()) #Entfernen von Markierungen der nicht Recodierten Items
+
+NumSEFS <- select(NumSEFS,-ends_with("R")) #Entfehrnen der zu Recodierten daten aus dem orignalen Frame
+NumSEFS <- data.frame(NumSEFS,NumSEFSR) 
+
+ASQ <- Data[,c(233:256)]
+factoriseASQ <- function(x) {
+  case_when(x %in% c("Strongly disagree") ~ 1,
+            x %in% c("Disagree a little") ~ 2,
+            x %in% c("Neither agree nor disagree") ~ 3,
+            x %in% c("Agree a little","Aagree a little") ~ 4,
+            x %in% c("Strongly agree") ~ 5,
+  )} 
+NumASQ <- data.frame(sapply(ASQ,factoriseASQ))
+
+RecodeASQ<- function(x){x*(-1)+4} 
+
+NumASQR<- NumASQ %>%select(ends_with("R")) 
+NumASQR <- data.frame(sapply(NumASQR,RecodeASQ))
+NumASQR <- NumASQR %>% rename_with(~ str_remove(.,"R"), everything()) #Entfernen von Markierungen der nicht Recodierten Items
+
+NumASQ <- select(NumASQ,-ends_with("R")) #Entfernen der zu Recodierten daten aus dem orignalen Frame
+NumASQ <- data.frame(NumASQ,NumASQR) 
+
+
